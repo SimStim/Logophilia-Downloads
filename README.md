@@ -49,6 +49,24 @@ deltas from the second snapshot they appear in, and retired files remain
 selectable in the "Single file" dropdown. Several snapshots per day are summed,
 so manual or more frequent runs are safe.
 
+## Counter source (Logophilia-API)
+
+The `.sent` counters read by `bin/snapshot.php` are produced by the
+[Logophilia-API](https://github.com/SimStim/Logophilia-API) project, which is a
+sibling checkout (`../api/`) in a normal local development tree. On every
+successful `GET /download`, the API increments a cumulative sidecar counter
+next to the downloadable file:
+
+- `<file>.web.sent` for website downloads
+- `<file>.app.sent` for the native app
+
+The counters start at zero. See `api/docs/ENDPOINTS.md` (section
+`GET /download`) and `api/src/Services/DownloadService.php` for the
+authoritative behaviour. This project only reads those counters; it never
+writes them. On production the counter directory is
+`Logophilia\Downloads\Config::DEFAULT_SOURCE_DIR`, overridable with
+`--source=DIR` or `DOWNLOADS_SOURCE_DIR`.
+
 ## Tests
 
 ```sh
