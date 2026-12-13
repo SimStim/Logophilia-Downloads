@@ -55,6 +55,8 @@ final class BasicAuthSetupCommand
                     return 1;
                 }
 
+                $this->ensurePrivateDirectory(dirname($passwordFile));
+                $this->ensureCredentialPermissions($passwordFile);
                 $this->writeHtaccess($htaccessFile, $passwordFile);
                 echo "Existing credentials kept: {$passwordFile}\n";
                 echo "Apache configuration written: {$htaccessFile}\n";
@@ -80,7 +82,7 @@ final class BasicAuthSetupCommand
             }
 
             $this->ensurePrivateDirectory(dirname($passwordFile));
-            $this->atomicWrite($passwordFile, $user . ':' . $hash . "\n", 0600);
+            $this->atomicWrite($passwordFile, $user . ':' . $hash . "\n", 0640);
             $this->writeHtaccess($htaccessFile, $passwordFile);
 
             echo "Basic authentication configured.\n";
@@ -127,11 +129,41 @@ HTACCESS;
 
     private function ensurePrivateDirectory(string $dir): void
     {
-        if (!is_dir($dir) && !mkdir($dir, 0700, true) && !is_dir($dir)) {
+        if (!is_dir($dir) && !mkdir($dir, 0750, true) && !is_dir($dir)) {
             throw new RuntimeException("Cannot create private directory: {$dir}");
         }
 
-        @chmod($dir, 0700);
+        @chmod($dir, 0750);
+        $this->alignOwnership($dir);
+    }
+
+    private function ensureCredentialPermissions(string $file): void
+    {
+        @chmod($file, 0640);
+        $this->alignOwnership($file);
+    }
+
+    /**
+     * When run via sudo, files belong to root by default while Apache often
+     * runs as another user. Align the credential files with the repository
+     * owner/group; Apache normally reads them through the site group.
+     */
+    private function alignOwnership(string $path): void
+    {
+        if (!function_exists('posix_geteuid') || posix_geteuid() !== 0) {
+            return;
+        }
+
+        $uid = @fileowner($this->baseDir);
+        $gid = @filegroup($this->baseDir);
+
+        if ($uid !== false) {
+            @chown($path, $uid);
+        }
+
+        if ($gid !== false) {
+            @chgrp($path, $gid);
+        }
     }
 
     private function ensureDirectory(string $dir): void
@@ -157,6 +189,7 @@ HTACCESS;
         }
 
         @chmod($path, $mode);
+        $this->alignOwnership($path);
     }
 
     private function absolutePath(string $path): string

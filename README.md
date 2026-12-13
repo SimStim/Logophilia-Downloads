@@ -71,7 +71,8 @@ php bin/setup-basic-auth.php
 
 This writes:
 
-- `var/private/htpasswd-downloads` — bcrypt hash, mode `0600`
+- `var/private/htpasswd-downloads` — bcrypt hash, mode `0640`, group-readable
+  by the web server
 - `public/.htaccess` — absolute `AuthUserFile` path plus `Options -Indexes`
 
 The command prints the generated password once. Save it in a password manager;
@@ -85,7 +86,10 @@ php bin/setup-basic-auth.php --user=… --file=… --htaccess=…
 
 After deploying the app to a new path, run the command once on that host
 **without** `--force`: it keeps the existing credential file and rewrites
-`public/.htaccess` with the correct absolute path. The PHP built-in server
+`public/.htaccess` with the correct absolute path. Run it as the site user
+(`sudo -u logophilia php bin/setup-basic-auth.php`) or as root; when run as
+root it aligns ownership with the repository owner. Apache must be able to read
+the credential through the site group (normally `logophilia`). The PHP built-in server
 (`php -S`) ignores `.htaccess`, so it remains unauthenticated — use Apache for
 an auth check. Basic Auth sends credentials with every request, so serve the
 site over HTTPS. With nginx, `.htaccess` is ignored; configure `auth_basic` in
@@ -103,7 +107,7 @@ stay outside the document root:
 /home/logophilia/downloads-app/       # repo checkout, NOT web-accessible
 ├── bin/
 ├── src/
-├── var/private/                      # Basic Auth credential file (0600)
+├── var/private/                      # Basic Auth credential file (0640)
 ├── var/snapshots/                    # runtime data
 ├── resources/
 ├── public/                           # deploy these contents to the web root

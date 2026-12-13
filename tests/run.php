@@ -226,7 +226,8 @@ $tests['basic-auth setup writes private credentials and Apache config'] = static
     $credentials = (string) file_get_contents($passwordFile);
     check(preg_match('/^tester:(\$2y\$12\$[^\n]+)\n$/', $credentials, $matches) === 1, 'bcrypt credential line');
     check(password_verify($password, $matches[1]), 'password should verify against the hash');
-    checkSame(0600, fileperms($passwordFile) & 0777, 'credential file permissions');
+    checkSame(0640, fileperms($passwordFile) & 0777, 'credential file permissions');
+    checkSame(0750, fileperms(dirname($passwordFile)) & 0777, 'credential directory permissions');
 
     $htaccess = (string) file_get_contents($htaccessFile);
     check(str_contains($htaccess, "AuthUserFile {$passwordFile}\n"), 'absolute credential path');
