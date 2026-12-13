@@ -230,6 +230,10 @@
         plugins: {
           legend: legendConfig(),
           tooltip: {
+            // Only list series that actually contributed a value at this point.
+            filter: function (item) {
+              return (item.parsed.y ?? 0) !== 0;
+            },
             callbacks: {
               label: function (context) {
                 return ' ' + context.dataset.label + ': ' + (context.parsed.y ?? 0);
