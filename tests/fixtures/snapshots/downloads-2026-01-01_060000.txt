@@ -1,0 +1,4 @@
+# generated: 2026-01-01T06:00:00+00:00
+alpha.pdf.app : 10
+beta.pdf.web : 5
+legacy.bin : 2

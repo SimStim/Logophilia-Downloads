@@ -1,0 +1,4 @@
+# Raw snapshots are for the PHP jobs only, not for web visitors.
+# This directory lives outside public/ in the recommended deployment; this
+# file is defence in depth in case it is ever exposed.
+Require all denied

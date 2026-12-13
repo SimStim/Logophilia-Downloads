@@ -1,0 +1,27 @@
+{
+    "name": "logophilia/downloads-statistics",
+    "description": "Download statistics derived from timestamped counter snapshots.",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Logophilia\\Downloads\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Logophilia\\Downloads\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "snapshot": "php bin/snapshot.php",
+        "transform": "php bin/transform.php",
+        "test": "php tests/run.php"
+    },
+    "config": {
+        "sort-packages": true
+    }
+}

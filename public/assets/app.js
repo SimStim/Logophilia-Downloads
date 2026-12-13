@@ -23,7 +23,7 @@
     return;
   }
   if (typeof Chart === 'undefined') {
-    showMessage('Chart.js could not be loaded. Make sure chart.umd.min.js sits next to index.html.');
+    showMessage('Chart.js could not be loaded. Make sure assets/chart.umd.min.js is deployed.');
     return;
   }
 
