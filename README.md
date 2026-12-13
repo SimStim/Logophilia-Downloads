@@ -113,7 +113,27 @@ stay outside the document root:
 `public/` maps to the existing downloads web directory. On the current server
 that means the contents of `public/` are deployed into
 `/home/logophilia/public_html/downloads/` (or `public/` itself can be used as
-the document root).
+the document root). The live URL is `https://www.logophilia.eu/downloads/`.
+
+**Do not check the repository out directly inside `public_html/`.** If the repo
+root were the web root, `bin/`, `src/`, `var/` (including the Basic Auth hash),
+`resources/`, `tests/` and `.git/` would all become web-accessible, and the
+`/downloads/` Basic Auth config would not protect them.
+
+Publish only the public tree, for example:
+
+```sh
+rsync -a --delete \
+  --exclude '/.htaccess' \
+  --exclude '/data.js' \
+  /home/logophilia/downloads-app/public/ \
+  /home/logophilia/public_html/downloads/
+```
+
+The excludes keep the server-generated Basic Auth config and data payload in
+place. A symlink from `public_html/downloads` to
+`/home/logophilia/downloads-app/public` also works if the web server follows
+symlinks.
 
 Migration steps from the previous flat layout:
 
