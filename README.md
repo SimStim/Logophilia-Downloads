@@ -103,9 +103,9 @@ five-minute webmin/Nextcloud jobs and the old report job at 01:00):
 
 `bin/snapshot.php` accepts `--source=DIR` or `DOWNLOADS_SOURCE_DIR` if the
 counter directory differs on the server. `bin/transform.php` accepts
-`--snapshots=DIR` / `--out=FILE` (or the matching env vars). Both also work when
-invoked from a browser, but CLI is recommended for cron. Defaults, relative to
-the repository root:
+`--snapshots=DIR` / `--out=FILE` (or the matching env vars). Both are CLI jobs;
+in the recommended layout they are outside the web root and not reachable by
+browser. Defaults, relative to the repository root:
 
 - snapshots: `var/snapshots`
 - generated output: `public/data.js`
@@ -121,7 +121,7 @@ generated payload intact.
 
 ## How the numbers are derived
 
-Each snapshot holds **cumulative** totals. `transform.php` subtracts each
+Each snapshot holds **cumulative** totals. `bin/transform.php` subtracts each
 snapshot from the following one to get downloads per interval. The suffix after
 `.sent` is removed (`.app` / `.web`) and passed through in `data.js` as a
 channel mapping, so the page never has to guess where a download came from. A
