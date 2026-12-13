@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Download statistics</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Download statistics</h1>
+    <p class="subtitle">Downloads per period, derived from timestamped counter snapshots.
+      Android app (.app) and browser (.web) downloads are shown separately.
+      Click a legend entry to show only that file; click again to restore all.</p>
+
+    <div class="controls">
+      <label>Period
+        <select id="period">
+          <option value="day" selected>Day</option>
+          <option value="week">Week</option>
+          <option value="month">Month</option>
+        </select>
+      </label>
+
+      <label>View
+        <select id="view">
+          <option value="stacked" selected>All files (stacked)</option>
+          <option value="total">Total only</option>
+          <option value="file">Single file</option>
+        </select>
+      </label>
+
+      <label id="series-picker">Series
+        <select id="series">
+          <option value="top" selected>Top 20 + other</option>
+          <option value="all">All files</option>
+        </select>
+      </label>
+    </div>
+
+    <p id="stats" class="stats"></p>
+    <p id="alerts" class="alerts" hidden></p>
+
+    <section class="chart-section" id="app-section">
+      <div class="chart-header">
+        <h2>Android app downloads <span class="channel-stats" id="app-stats"></span></h2>
+        <label id="app-file-picker" hidden>File <select id="app-file"></select></label>
+      </div>
+      <div class="chart-wrap"><canvas id="app-chart"></canvas></div>
+      <p id="app-empty" class="empty" hidden>No Android app downloads in this period.</p>
+    </section>
+
+    <section class="chart-section" id="web-section">
+      <div class="chart-header">
+        <h2>Browser downloads <span class="channel-stats" id="web-stats"></span></h2>
+        <label id="web-file-picker" hidden>File <select id="web-file"></select></label>
+      </div>
+      <div class="chart-wrap"><canvas id="web-chart"></canvas></div>
+      <p id="web-empty" class="empty" hidden>No browser downloads in this period.</p>
+    </section>
+
+    <section class="chart-section" id="other-section" hidden>
+      <div class="chart-header">
+        <h2>Other downloads <span class="channel-stats" id="other-stats"></span></h2>
+        <label id="other-file-picker" hidden>File <select id="other-file"></select></label>
+      </div>
+      <div class="chart-wrap"><canvas id="other-chart"></canvas></div>
+      <p id="other-empty" class="empty" hidden>No other downloads in this period.</p>
+    </section>
+
+    <p id="message" class="message" hidden></p>
+
+    <details id="notes-details" hidden>
+      <summary>Data notes (<span id="notes-count">0</span>)</summary>
+      <ul id="notes"></ul>
+    </details>
+
+    <footer>
+      <span id="meta"></span>
+    </footer>
+  </main>
+
+  <script src="data.js"></script>
+  <script src="chart.umd.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

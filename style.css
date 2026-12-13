@@ -1,0 +1,152 @@
+:root {
+  color-scheme: light;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  line-height: 1.5;
+  color: #1d2430;
+  background: #f5f6f8;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+body {
+  margin: 0;
+  padding: 2rem 1rem;
+}
+
+main {
+  max-width: 1100px;
+  margin: 0 auto;
+  background: #fff;
+  border: 1px solid #e1e4e9;
+  border-radius: 10px;
+  padding: 1.5rem 2rem 1rem;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 5%);
+}
+
+h1 {
+  margin: 0 0 0.15rem;
+  font-size: 1.6rem;
+}
+
+.subtitle {
+  margin: 0 0 1.25rem;
+  color: #667085;
+  font-size: 0.9rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #475467;
+}
+
+select {
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 400;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid #d0d5dd;
+  border-radius: 6px;
+  background: #fff;
+  color: #1d2430;
+  max-width: 22rem;
+}
+
+.stats {
+  margin: 0.5rem 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #eff6fb;
+  color: #275b7d;
+  font-size: 0.9rem;
+}
+
+.alerts {
+  margin: 0 0 1rem;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #fffaeb;
+  color: #b54708;
+  font-size: 0.9rem;
+}
+
+.chart-section {
+  margin-bottom: 1.5rem;
+}
+
+.chart-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.25rem;
+}
+
+.chart-header h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.channel-stats {
+  margin-left: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #667085;
+}
+
+.chart-wrap {
+  position: relative;
+  height: min(50vh, 420px);
+}
+
+.empty {
+  margin: 0;
+  padding: 0.6rem 0.8rem;
+  border-radius: 6px;
+  background: #f9fafb;
+  color: #667085;
+  font-size: 0.85rem;
+}
+
+.message {
+  padding: 0.8rem;
+  border-radius: 6px;
+  background: #fef3f2;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+details {
+  margin-top: 1rem;
+  font-size: 0.85rem;
+  color: #475467;
+}
+
+details summary {
+  cursor: pointer;
+}
+
+details ul {
+  margin: 0.5rem 0 0;
+  padding-left: 1.25rem;
+}
+
+footer {
+  margin-top: 1.25rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #eaecf0;
+  color: #98a2b3;
+  font-size: 0.78rem;
+}

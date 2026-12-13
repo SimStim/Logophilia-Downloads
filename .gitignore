@@ -1,0 +1,11 @@
+# IDE / editor files
+.idea/
+
+# Composer dependencies (only needed for the optional autoloader/tooling)
+/vendor/
+
+# Runtime data and generated files
+/var/snapshots/*
+!/var/snapshots/.gitignore
+!/var/snapshots/.htaccess
+/public/data.js
