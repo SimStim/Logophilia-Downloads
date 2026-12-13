@@ -1,0 +1,12 @@
+# Example only. Generate the real file on the target host:
+#
+#   php bin/setup-basic-auth.php
+#
+# The generated public/.htaccess contains an absolute AuthUserFile path and is
+# ignored by git. Never commit the credential file or the generated config.
+AuthType Basic
+AuthName "Download statistics"
+AuthUserFile /absolute/path/outside/webroot/htpasswd-downloads
+Require valid-user
+
+Options -Indexes

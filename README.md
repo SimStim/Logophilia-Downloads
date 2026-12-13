@@ -57,8 +57,42 @@ composer test
 ```
 
 The runner covers snapshot writing/parsing, counter collection, the fake data
-generator, channel mapping and a full transform of the fixtures in
-`tests/fixtures/snapshots/`.
+generator, channel mapping, Basic Auth setup and a full transform of the
+fixtures in `tests/fixtures/snapshots/`.
+
+## Access control (Basic Auth)
+
+The public tree is protected by HTTP Basic Auth. The credential file and the
+host-specific `public/.htaccess` are generated on the host and ignored by git:
+
+```sh
+php bin/setup-basic-auth.php
+```
+
+This writes:
+
+- `var/private/htpasswd-downloads` — bcrypt hash, mode `0600`
+- `public/.htaccess` — absolute `AuthUserFile` path plus `Options -Indexes`
+
+The command prints the generated password once. Save it in a password manager;
+it is never stored in plaintext. Use a supplied password if you prefer:
+
+```sh
+BASIC_AUTH_PASSWORD='…' php bin/setup-basic-auth.php
+php bin/setup-basic-auth.php --force                   # rotate the password
+php bin/setup-basic-auth.php --user=… --file=… --htaccess=…
+```
+
+After deploying the app to a new path, run the command once on that host
+**without** `--force`: it keeps the existing credential file and rewrites
+`public/.htaccess` with the correct absolute path. The PHP built-in server
+(`php -S`) ignores `.htaccess`, so it remains unauthenticated — use Apache for
+an auth check. Basic Auth sends credentials with every request, so serve the
+site over HTTPS. With nginx, `.htaccess` is ignored; configure `auth_basic` in
+the server block instead.
+
+Never commit `var/private/`, `public/.htaccess` or `.htpasswd`; they are
+already covered by `.gitignore`.
 
 ## Deployment
 
@@ -69,6 +103,7 @@ stay outside the document root:
 /home/logophilia/downloads-app/       # repo checkout, NOT web-accessible
 ├── bin/
 ├── src/
+├── var/private/                      # Basic Auth credential file (0600)
 ├── var/snapshots/                    # runtime data
 ├── resources/
 ├── public/                           # deploy these contents to the web root
@@ -90,8 +125,10 @@ Migration steps from the previous flat layout:
 3. Create `var/snapshots/` outside the web root and move the existing
    `snapshots/*.txt` files there. Alternatively keep the old directory and
    point `DOWNLOADS_SNAPSHOT_DIR` at it.
-4. Run `php bin/transform.php` once to generate `public/data.js`.
-5. Update the cron entries to the new paths.
+4. Run `php bin/setup-basic-auth.php` on the server to generate the credential
+   file and the host-specific `public/.htaccess`.
+5. Run `php bin/transform.php` once to generate `public/data.js`.
+6. Update the cron entries to the new paths.
 
 Current cron schedule (every six hours, at minutes 7 and 12 to avoid the
 five-minute webmin/Nextcloud jobs and the old report job at 01:00):
@@ -115,9 +152,10 @@ browser. Defaults, relative to the repository root:
 `.htaccess` kept there is defence in depth in case it is ever exposed. Only
 `public/data.js` and the static assets must be web-readable.
 
-Because `public/data.js` and `var/snapshots/*` are ignored by git, a deployment
-that pulls into the same checkout keeps the collected history and the latest
-generated payload intact.
+Because `public/data.js`, `var/snapshots/*`, `var/private/*` and
+`public/.htaccess` are ignored by git, a deployment that pulls into the same
+checkout keeps the collected history, the credentials and the latest generated
+payload intact.
 
 ## How the numbers are derived
 

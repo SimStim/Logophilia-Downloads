@@ -19,6 +19,7 @@
     "scripts": {
         "snapshot": "php bin/snapshot.php",
         "transform": "php bin/transform.php",
+        "auth": "php bin/setup-basic-auth.php",
         "test": "php tests/run.php"
     },
     "config": {

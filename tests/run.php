@@ -9,6 +9,7 @@ declare(strict_types=1);
  *   composer test
  */
 
+use Logophilia\Downloads\Cli\BasicAuthSetupCommand;
 use Logophilia\Downloads\Cli\TransformCommand;
 use Logophilia\Downloads\Snapshot\FakeSnapshotGenerator;
 use Logophilia\Downloads\Snapshot\SnapshotWriter;
@@ -199,6 +200,44 @@ $tests['channel mapping and median helpers'] = static function (): void {
     checkSame(2.0, $transformer->median([3, 1, 2]), 'odd median');
     checkSame(2.5, $transformer->median([4, 1, 3, 2]), 'even median');
     checkSame(0.0, $transformer->median([]), 'empty median');
+};
+
+$tests['basic-auth setup writes private credentials and Apache config'] = static function () use ($tmpDir): void {
+    $base = $tmpDir . '/auth-base';
+    mkdir($base . '/public', 0775, true);
+
+    $command = new BasicAuthSetupCommand($base);
+    $password = 'correct horse battery staple';
+
+    $code = runQuietly(static fn (): int => $command->run([
+        'setup-basic-auth.php',
+        '--user=tester',
+        '--password=' . $password,
+    ]));
+
+    checkSame(0, $code, 'setup should exit successfully');
+
+    $passwordFile = $base . '/var/private/htpasswd-downloads';
+    $htaccessFile = $base . '/public/.htaccess';
+
+    check(is_file($passwordFile), 'credential file should exist');
+    check(is_file($htaccessFile), 'Apache config should exist');
+
+    $credentials = (string) file_get_contents($passwordFile);
+    check(preg_match('/^tester:(\$2y\$12\$[^\n]+)\n$/', $credentials, $matches) === 1, 'bcrypt credential line');
+    check(password_verify($password, $matches[1]), 'password should verify against the hash');
+    checkSame(0600, fileperms($passwordFile) & 0777, 'credential file permissions');
+
+    $htaccess = (string) file_get_contents($htaccessFile);
+    check(str_contains($htaccess, "AuthUserFile {$passwordFile}\n"), 'absolute credential path');
+    check(str_contains($htaccess, "Require valid-user\n"), 'valid-user requirement');
+
+    // Re-running without --force must keep the existing password and only
+    // rewrite the host-specific Apache configuration.
+    $code = runQuietly(static fn (): int => $command->run(['setup-basic-auth.php']));
+
+    checkSame(0, $code, 're-run should reuse credentials');
+    checkSame($credentials, (string) file_get_contents($passwordFile), 'credentials unchanged on re-run');
 };
 
 $failures = 0;

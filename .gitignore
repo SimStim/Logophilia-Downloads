@@ -9,3 +9,8 @@
 !/var/snapshots/.gitignore
 !/var/snapshots/.htaccess
 /public/data.js
+
+# Basic-auth secrets and host-specific Apache configuration
+/var/private/
+/public/.htaccess
+/.htpasswd
