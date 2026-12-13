@@ -42,6 +42,7 @@ either suffix gets its own "Other" chart, shown only when such files exist. In
 the stacked view, clicking a legend entry isolates that file and clicking it
 again restores all. Data notes at the bottom list counter resets and suspected
 hotlinking spikes; the latter also raise a visible alert above the charts.
+Chart tooltips list only the series with a non-zero value at the hovered point.
 
 Rotating files need no special handling: new files simply start contributing
 deltas from the second snapshot they appear in, and retired files remain
@@ -95,6 +96,18 @@ an auth check. Basic Auth sends credentials with every request, so serve the
 site over HTTPS. With nginx, `.htaccess` is ignored; configure `auth_basic` in
 the server block instead.
 
+If authenticated requests return **500**, check the virtual-host error log for
+`Could not open password file`. The credential directory must be traversable by
+Apache and the file readable through the site group:
+
+```text
+var/private/                   0750  logophilia:logophilia
+var/private/htpasswd-downloads 0640  logophilia:logophilia
+```
+
+On the current server Apache runs as `apache` and is a member of the
+`logophilia` group.
+
 Never commit `var/private/`, `public/.htaccess` or `.htpasswd`; they are
 already covered by `.gitignore`.
 
@@ -104,45 +117,47 @@ The repository is deliberately split so that application code and runtime data
 stay outside the document root:
 
 ```text
-/home/logophilia/downloads-app/       # repo checkout, NOT web-accessible
+/home/logophilia/Logophilia-Downloads/   # repo checkout, NOT web-accessible
 ├── bin/
 ├── src/
-├── var/private/                      # Basic Auth credential file (0640)
-├── var/snapshots/                    # runtime data
+├── var/private/                         # Basic Auth credential file (0640)
+├── var/snapshots/                       # runtime data
 ├── resources/
-├── public/                           # deploy these contents to the web root
+├── public/                              # deploy these contents to the web root
 └── ...
 ```
 
-`public/` maps to the existing downloads web directory. On the current server
-that means the contents of `public/` are deployed into
-`/home/logophilia/public_html/downloads/` (or `public/` itself can be used as
-the document root). The live URL is `https://www.logophilia.eu/downloads/`.
+On the current server the repository lives at
+`/home/logophilia/Logophilia-Downloads/` and the web path is a symlink:
+
+```text
+/home/logophilia/public_html/downloads -> ../Logophilia-Downloads/public/
+```
+
+The live URL is `https://www.logophilia.eu/downloads/`.
 
 **Do not check the repository out directly inside `public_html/`.** If the repo
 root were the web root, `bin/`, `src/`, `var/` (including the Basic Auth hash),
 `resources/`, `tests/` and `.git/` would all become web-accessible, and the
 `/downloads/` Basic Auth config would not protect them.
 
-Publish only the public tree, for example:
+If you prefer copying over a symlink, publish only the public tree:
 
 ```sh
 rsync -a --delete \
   --exclude '/.htaccess' \
   --exclude '/data.js' \
-  /home/logophilia/downloads-app/public/ \
+  /home/logophilia/Logophilia-Downloads/public/ \
   /home/logophilia/public_html/downloads/
 ```
 
 The excludes keep the server-generated Basic Auth config and data payload in
-place. A symlink from `public_html/downloads` to
-`/home/logophilia/downloads-app/public` also works if the web server follows
-symlinks.
+place.
 
 Migration steps from the previous flat layout:
 
 1. Deploy the application files (everything except `public/`) outside the web
-   root, e.g. `/home/logophilia/downloads-app/`.
+   root, e.g. `/home/logophilia/Logophilia-Downloads/`.
 2. Deploy the contents of `public/` into the downloads web directory. Remove
    the old `snapshot.php` and `transform.php` from the web root afterwards;
    they now live in `bin/`.
@@ -158,8 +173,8 @@ Current cron schedule (every six hours, at minutes 7 and 12 to avoid the
 five-minute webmin/Nextcloud jobs and the old report job at 01:00):
 
 ```cron
-7 1,7,13,19 * * * sudo -u logophilia /usr/bin/php /home/logophilia/downloads-app/bin/snapshot.php  >> /root/downloads-snapshot.log 2>&1
-12 1,7,13,19 * * * sudo -u logophilia /usr/bin/php /home/logophilia/downloads-app/bin/transform.php >> /root/downloads-transform.log 2>&1
+7 1,7,13,19 * * * sudo -u logophilia /usr/bin/php /home/logophilia/Logophilia-Downloads/bin/snapshot.php  >> /root/downloads-snapshot.log 2>&1
+12 1,7,13,19 * * * sudo -u logophilia /usr/bin/php /home/logophilia/Logophilia-Downloads/bin/transform.php >> /root/downloads-transform.log 2>&1
 ```
 
 `bin/snapshot.php` accepts `--source=DIR` or `DOWNLOADS_SOURCE_DIR` if the
